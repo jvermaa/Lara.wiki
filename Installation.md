@@ -67,7 +67,7 @@ In `lara/`, do `git -C app pull`, then `cd app && scripts/build_app.sh`. If the 
 ## Uninstall
 
 ```sh
-pkill -f Vector.app/Contents/MacOS/Vector
+pkill -f Lara.app/Contents/MacOS/Vector
 tccutil reset All app.vector.Vector
 rm -rf ~/Library/Application\ Support/Vector
 rm -rf ~/Library/Application\ Support/FluidAudio/Models/parakeet-tdt-0.6b-v3
