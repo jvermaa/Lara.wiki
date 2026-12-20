@@ -1,43 +1,23 @@
 # Installation
 
-Lara is built from source for now. There is no notarized download yet.
+This page tells you how to build Lara from source. There is no notarized download yet.
 
-## What you need
+## Requirements
 
-| | Full tier | Lite tier |
-| --- | --- | --- |
-| Mac | Apple silicon (M1 or later) | Apple silicon |
-| Memory | 32 GB (the model leaves about 12% free on a 32 GB Mac) | Less; not yet measured |
-| Disk | about 30 GB free (25 GB of models plus builds) | about 6 GB free |
-| macOS | 15 or later (tested on 27.2 only) | same |
-| Tools | Xcode command line tools with Swift 6, CMake, Git, curl, Python 3 | same |
+- **Mac:** Apple Silicon, macOS 15+ (tested on 27.2)
+- **RAM:** 32 GB (full tier). Lite tier: less (not measured).
+- **Disk:** 30 GB free (full) or 6 GB free (lite)
+- **Tools:** Swift 6 (`xcode-select --install`), CMake (`brew install cmake`), Git, curl, Python 3
 
-Install the tools if you do not have them:
+## 1. Get the code
 
-```sh
-xcode-select --install
-brew install cmake
-```
-
-## 1. Lay out the folders
-
-Lara finds its model server, models, logs and scenario files relative to a folder named `app/`. Keep the checkout in
-a folder with that name, and put llama.cpp next to it:
-
-```
-lara/
-├── app/                    this repository
-└── vendor/llama.cpp/       llama.cpp, built in place
-```
+Lara must be in `app/`, adjacent to `vendor/llama.cpp`.
 
 ```sh
 mkdir lara && cd lara
 git clone https://github.com/jvermaa/Lara.git app
 git clone https://github.com/ggml-org/llama.cpp vendor/llama.cpp
 ```
-
-If you need a different layout, set `VECTOR_SERVER_BIN`, `VECTOR_MMPROJ`, `VECTOR_LOGS` and `VECTOR_TMP` as described
-in [[Configuration]].
 
 ## 2. Build llama-server
 
@@ -47,94 +27,44 @@ cmake -S vendor/llama.cpp -B vendor/llama.cpp/build \
 cmake --build vendor/llama.cpp/build --config Release --target llama-server -j
 ```
 
-Lara has been tested with llama.cpp commit `7b6f97f` (17 December 2026). It needs a llama-server that accepts the flags
-listed in [[Models]], including `--reasoning off`, `--cache-ram` and `--ctx-checkpoints`. If a newer llama.cpp fails to
-start, check out that commit:
-
-```sh
-git -C vendor/llama.cpp checkout 7b6f97f
-```
-
-The binary must end up at `vendor/llama.cpp/build/bin/llama-server`.
+The binary must be in `vendor/llama.cpp/build/bin/llama-server`. If it does not start, use the tested commit: `git -C vendor/llama.cpp checkout 7b6f97f`
 
 ## 3. Download the models
 
 ```sh
 cd app
-scripts/download_models.sh            # full and lite models, about 25 GB
-scripts/download_models.sh --lite     # only the 4B lite model, about 2.7 GB
+scripts/download_models.sh          # full and lite, 25 GB
+scripts/download_models.sh --lite   # lite only, 2.7 GB
 ```
 
-The script resumes partial downloads, checks free space first, and verifies every file against a pinned SHA-256. The
-language models go into the Hugging Face cache (`~/.cache/huggingface/hub`), and the vision projector goes into
-`app/models/`. To check what is already on disk without downloading anything:
-
-```sh
-scripts/download_models.sh --verify-only
-```
-
-The speech model (Parakeet, about 460 MB) is not fetched by this script. It downloads on first use, either the first
-time the app starts or on `vector setup`, into `~/Library/Application Support/FluidAudio/Models/`. Details in
-[[Models]].
+The speech model (460 MB) downloads at first launch ([[Models]]).
 
 ## 4. Build the app
 
 ```sh
-scripts/build_app.sh                  # debug build
-CONFIG=release scripts/build_app.sh   # release build
+scripts/build_app.sh
+CONFIG=release scripts/build_app.sh
 ```
 
-This builds the `VectorApp` product into `.build-shared/`, assembles `build/Vector.app` and signs it. It picks the
-signing identity in this order:
+- **Sign with the same identity each time.** Ad hoc builds ask for all permissions again after each build. A free Apple Development certificate from Xcode is sufficient.
+- **Identity:** `SIGN_IDENTITY` (`-` gives ad hoc), then `scripts/signing-identity.local`, then the first "Apple Development" identity in the keychain, then ad hoc.
+- **Below a `*.app` folder**, macOS blocks Automation. Thus the script installs `/Applications/Lara.app`, with `build/Vector.app` as a link.
 
-1. `SIGN_IDENTITY` in the environment (`SIGN_IDENTITY=-` forces ad hoc);
-2. the first line of `scripts/signing-identity.local`, a git-ignored file you can create, for example
-   `Apple Development: Your Name (TEAMID1234)`;
-3. the first "Apple Development" identity in your keychain;
-4. ad hoc.
+## 5. Start Lara
 
-Use the same identity every time. macOS ties each privacy grant to the bundle id and the signing identity, so an ad hoc
-build asks for every permission again after each rebuild. A free Apple Development certificate from Xcode
-(Settings → Accounts → Manage Certificates) is enough.
+1. Open `build/Vector.app`.
+2. Click **Run setup**.
+3. Grant each permission ([[Permissions]]).
+4. Wait until the menu shows that Lara is ready (first launch: about 35 s).
+5. Hold **Right Option**, say "open Safari", and release.
 
-> **Home folder named `*.app`?** If your checkout sits below a folder whose name ends in `.app`, macOS refuses
-> Automation requests without showing a dialog. The script detects this and installs the bundle to
-> `/Users/Shared/Vector/Vector.app` instead (change it with `VECTOR_INSTALL_DIR`), with `build/Vector.app` as a link.
+For the `vector` command, see [[CLI]].
 
-## 5. First launch
+## Update
 
-```sh
-open build/Vector.app
-```
+In `lara/`, do `git -C app pull`, then `cd app && scripts/build_app.sh`. If the model list changes, start `scripts/download_models.sh` again.
 
-Lara appears in the menu bar and opens its permissions window. Click **Run setup** to raise every permission prompt in
-one go, then grant each one in System Settings. [[Permissions]] explains what each permission is for.
-
-The first launch loads the language model and downloads and compiles the speech model; on the test Mac (M1 Pro) it
-took about 35 seconds before Lara was ready. Later launches are faster. The HUD shows progress.
-
-When the menu says Lara is ready, hold **right Option**, say "open Safari", and release.
-
-## 6. Optional: the command line tool
-
-```sh
-swift build
-.build/debug/vector setup          # same prompts as Run setup, for the terminal
-.build/debug/vector run "What's on my calendar today?"
-```
-
-When you run `vector` from Terminal, macOS asks for permissions on behalf of Terminal, not Lara. See [[CLI]].
-
-## Updating
-
-```sh
-git -C app pull
-cd app && scripts/build_app.sh
-```
-
-If the model list changed, run `scripts/download_models.sh` again; it skips files that are already present and valid.
-
-## Uninstalling
+## Uninstall
 
 ```sh
 pkill -f Vector.app/Contents/MacOS/Vector
@@ -143,7 +73,7 @@ rm -rf ~/Library/Application\ Support/Vector
 rm -rf ~/Library/Application\ Support/FluidAudio/Models/parakeet-tdt-0.6b-v3
 rm -rf ~/.cache/huggingface/hub/models--lmstudio-community--Qwen3.6-35B-A3B-GGUF \
        ~/.cache/huggingface/hub/models--lmstudio-community--Qwen3.5-4B-GGUF
-rm -rf /Users/Shared/Vector          # only if the build script installed there
+rm -rf /Applications/Lara.app   # if the script installed it
 ```
 
-Then delete the `lara/` folder.
+Then delete `lara/`.

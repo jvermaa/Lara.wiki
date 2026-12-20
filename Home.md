@@ -1,34 +1,25 @@
 # Lara wiki
 
-Lara (Local Agent, Reads & Acts) is an on-device voice assistant for macOS. You hold a key and speak; a local language
-model reads the window in front of you and clicks, types or scripts the app to do what you asked. Speech recognition,
-the model and screen reading all run on your Mac.
+This page tells you where to find each topic.
 
-This wiki holds the long-form documentation. The [README](https://github.com/jvermaa/Lara#readme) has the short version.
+**Lara** is a voice assistant for macOS. Hold **Right Option**, speak, and Lara does the task.
 
-## Start here
+To do this | Read
+--- | ---
+Install Lara | [[Installation]]
+Grant permissions | [[Permissions]]
+Select a model | [[Models]]
+Know the safety rules | [[Safety Model]]
+Change a setting | [[Configuration]]
+Use the `vector` command | [[CLI]]
+See how Lara works | [[Architecture]]
+Repair a problem | [[Troubleshooting]]
+Get a quick answer | [[FAQ]]
 
-| If you want to | Read |
-| --- | --- |
-| Build and run Lara from source | [[Installation]] |
-| Know why each macOS permission is needed | [[Permissions]] |
-| Pick a model tier, or check the downloads | [[Models]] |
-| Understand what Lara will and will not do on its own | [[Safety Model]] |
-| Change a setting | [[Configuration]] |
-| Use the `vector` command line tool | [[CLI]] |
-| See how the pieces fit together | [[Architecture]] |
-| Fix a problem | [[Troubleshooting]] |
-| Get a quick answer | [[FAQ]] |
+## Names
 
-## A note on names
-
-The product is **Lara**. The code name is **Vector**, and it stays in the places where renaming would cost you
-something: the Swift modules (`VectorCore`, `VectorKit`, …), the `vector` command, the `VECTOR_*` settings, the bundle
-id `app.vector.Vector` and the `Vector.app` bundle. macOS keys privacy grants to the bundle id, so changing it would
-ask every user to grant every permission again.
+The product is **Lara**. The code name **Vector** stays in the code, the `vector` command, `VECTOR_*` settings and the bundle id `app.vector.Vector`.
 
 ## Status
 
-Lara 0.1.0 is early software. It has been built and measured on one Mac (M1 Pro, 32 GB, macOS 27.2). Measurements on
-other Macs, macOS versions and real voices are the most useful contribution you can make. See
-[CONTRIBUTING.md](https://github.com/jvermaa/Lara/blob/main/CONTRIBUTING.md).
+**Version 0.1.0, early.** Tested on one Mac only (M1 Pro, 32 GB, macOS 27.2). To help: [CONTRIBUTING.md](https://github.com/jvermaa/Lara/blob/main/CONTRIBUTING.md).

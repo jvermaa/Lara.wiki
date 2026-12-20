@@ -1,18 +1,19 @@
 **[[Home]]**
 
-**Get started**
-- [[Installation]]
-- [[Permissions]]
-- [[Models]]
+[[Installation]]
 
-**Use**
-- [[CLI]]
-- [[Configuration]]
-- [[Safety Model]]
+[[Permissions]]
 
-**Understand**
-- [[Architecture]]
+[[Models]]
 
-**Help**
-- [[Troubleshooting]]
-- [[FAQ]]
+[[CLI]]
+
+[[Configuration]]
+
+[[Safety Model]]
+
+[[Architecture]]
+
+[[Troubleshooting]]
+
+[[FAQ]]
